@@ -27,6 +27,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.onTimeout
+import kotlinx.coroutines.selects.select
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -67,6 +69,8 @@ class AgentService : Service() {
         AppMonitor(this, ::sendEvent, ::sendRawCached, ::envelope)
     }
     @Volatile private var connected = false
+    @Volatile private var backoffReset = false
+    private val reconnectSignal = kotlinx.coroutines.channels.Channel<Unit>(1)
     private lateinit var client: OkHttpClient
     private val pendingFile by lazy { File(filesDir, "pending_events.jsonl") }
     private val pendingLock = Any()
@@ -74,8 +78,30 @@ class AgentService : Service() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_ON -> sendEvent("screen_on")
-                Intent.ACTION_SCREEN_OFF -> sendEvent("screen_off")
+                Intent.ACTION_SCREEN_ON -> {
+                    reconnectSignal.trySend(Unit)
+                    sendEvent("screen_on")
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    // 先送 screen_off 事件再断连，避免服务端先见断连误判离线
+                    scope.launch {
+                        val ws = currentWs
+                        if (ws != null) {
+                            ws.send(
+                                envelope(
+                                    "event",
+                                    JSONObject()
+                                        .put("etype", "screen_off")
+                                        .put("deviceTs", System.currentTimeMillis() / 1000)
+                                        .put("data", JSONObject())
+                                )
+                            )
+                            ws.close(1000, null)
+                        } else {
+                            sendEvent("screen_off")
+                        }
+                    }
+                }
                 Intent.ACTION_USER_PRESENT -> sendEvent("unlock")
             }
         }
@@ -92,6 +118,18 @@ class AgentService : Service() {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
         })
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        runCatching {
+            cm.registerNetworkCallback(
+                android.net.NetworkRequest.Builder()
+                    .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(),
+                object : ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: android.net.Network) {
+                        reconnectSignal.trySend(Unit)
+                    }
+                }
+            )
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -112,6 +150,7 @@ class AgentService : Service() {
         if (Config.isEnrolled(this) && connectionJob?.isActive != true) {
             connectionJob = scope.launch { connectionLoop() }
         }
+        if (Config.isEnrolled(this)) AlarmReceiver.schedule(this)
         if (Config.isEnrolled(this) && monitorJob?.isActive != true) {
             monitorJob = scope.launch {
                 launch { appMonitor.appLoop({ isActive }, { delay(it) }) }
@@ -146,6 +185,15 @@ class AgentService : Service() {
     private suspend fun connectionLoop() {
         var backoff = 2000L
         while (scope.isActive) {
+            backoffReset = false
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!pm.isInteractive) {
+                select<Unit> {
+                    onTimeout(60_000) {}
+                    reconnectSignal.onReceive {}
+                }
+                continue
+            }
             val closed = CompletableDeferred<Unit>()
             val ws = client.newWebSocket(
                 Request.Builder().url(Config.wsUrl(this)).build(),
@@ -153,6 +201,7 @@ class AgentService : Service() {
                     override fun onOpen(webSocket: WebSocket, response: Response) {
                         currentWs = webSocket
                         connected = true
+                        backoffReset = true
                         Config.setConnState(this@AgentService, true)
                         webSocket.send(envelope("hello", JSONObject().put("token", Config.token(this@AgentService))))
                         flushPending()
@@ -192,8 +241,18 @@ class AgentService : Service() {
             currentWs = null
             Config.setConnState(this@AgentService, false)
             ws.cancel()
-            delay(backoff)
-            backoff = (backoff * 2).coerceAtMost(60_000L)
+            if (!pm.isInteractive) {
+                select<Unit> {
+                    onTimeout(60_000) {}
+                    reconnectSignal.onReceive {}
+                }
+            } else {
+                select<Unit> {
+                    onTimeout(backoff) {}
+                    reconnectSignal.onReceive {}
+                }
+                backoff = if (backoffReset) 2000L else (backoff * 2).coerceAtMost(10_000L)
+            }
         }
     }
 

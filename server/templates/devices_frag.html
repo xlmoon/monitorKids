@@ -4,7 +4,7 @@
 {% for d in devices %}
 <div class="card">
 <h2><a href="/devices/{{ d.id }}">{{ d.name }}</a>
-<span class="badge {{ d.status }}">{% if d.status == "online" %}在线{% else %}离线{% endif %}</span></h2>
+<span class="badge {{ d.status }}">{% if d.status == "online" %}在线{% else if d.status == "idle" %}待机{% else %}离线{% endif %}</span></h2>
 <div class="meta">
 电量：{{ d.battery }}　屏幕：{{ d.screen }}　网络：{{ d.network }}<br>
 当前应用：{{ d.current_app }}<br>

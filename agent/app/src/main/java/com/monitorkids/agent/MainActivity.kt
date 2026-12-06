@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
             requestNotifPermission()
             AgentService.start(this)
             WatchdogJobService.schedule(this)
+            AlarmReceiver.schedule(this)
             updateStatus()
         }
 
@@ -68,6 +69,7 @@ class MainActivity : AppCompatActivity() {
             requestNotifPermission()
             AgentService.start(this)
             WatchdogJobService.schedule(this)
+            AlarmReceiver.schedule(this)
         }
 
         // adb 部署通道：am start --es device_id X --es token Y [--es ws_url Z]
@@ -79,6 +81,7 @@ class MainActivity : AppCompatActivity() {
             requestNotifPermission()
             AgentService.start(this)
             WatchdogJobService.schedule(this)
+            AlarmReceiver.schedule(this)
             updateStatus()
         }
     }

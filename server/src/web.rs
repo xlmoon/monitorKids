@@ -60,7 +60,7 @@ fn load_devices(st: &AppState) -> Vec<DeviceView> {
     let mut stmt = conn
         .prepare(
             "SELECT id, name, status, battery, screen, network, last_seen_at, brand, model, android_ver, current_app
-             FROM devices ORDER BY status='offline' DESC, name",
+             FROM devices ORDER BY CASE status WHEN 'offline' THEN 0 WHEN 'online' THEN 1 ELSE 2 END, name",
         )
         .unwrap();
     let rows = stmt

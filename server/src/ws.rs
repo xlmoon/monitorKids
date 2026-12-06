@@ -77,9 +77,23 @@ async fn handle_socket(socket: WebSocket, st: AppState) {
 
     writer.abort();
     st.cmd_senders.lock().unwrap().remove(&device_id);
-    set_status(&st, &device_id, "offline");
-    insert_event(&st, &device_id, "offline", json!({"reason":"connection closed"}), None);
-    tracing::info!(device = %device_id, "device offline");
+    let screen_off: bool = {
+        let conn = st.db.lock().unwrap();
+        conn.query_row(
+            "SELECT COALESCE(screen,0) FROM devices WHERE id=?1",
+            [&device_id],
+            |r| r.get::<_, i64>(0),
+        )
+        .unwrap_or(0)
+            == 0
+    };
+    if screen_off {
+        set_status(&st, &device_id, "idle");
+    } else {
+        set_status(&st, &device_id, "offline");
+        insert_event(&st, &device_id, "offline", json!({"reason":"connection closed"}), None);
+        tracing::info!(device = %device_id, "device offline");
+    }
 }
 
 fn handle_message(st: &AppState, device_id: &str, env: &Value) {
@@ -125,6 +139,19 @@ fn handle_message(st: &AppState, device_id: &str, env: &Value) {
                 }
             }
             crate::rules::on_event(st, device_id, etype, &p["data"]);
+            if etype == "screen_off" {
+                let conn = st.db.lock().unwrap();
+                let _ = conn.execute(
+                    "UPDATE devices SET status='idle', screen=0 WHERE id=?1",
+                    [device_id],
+                );
+            } else if etype == "screen_on" {
+                let conn = st.db.lock().unwrap();
+                let _ = conn.execute(
+                    "UPDATE devices SET status='online', screen=1 WHERE id=?1",
+                    [device_id],
+                );
+            }
         }
         "usage_report" => {
             let p = &env["payload"];

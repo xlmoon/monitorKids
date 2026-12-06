@@ -12,7 +12,7 @@ header a{color:#2563eb;text-decoration:none;font-size:.9rem}
 main{padding:1.2rem;max-width:960px;margin:0 auto}
 .card{background:#fff;border-radius:12px;padding:1rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(0,0,0,.06)}
 .badge{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.75rem;color:#fff}
-.online{background:#16a34a}.offline{background:#dc2626}
+.online{background:#16a34a}.offline{background:#dc2626}.idle{background:#9ca3af}
 .meta{font-size:.9rem;color:#6b7280;line-height:1.8}
 table{width:100%;border-collapse:collapse;font-size:.85rem}
 th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid #eef0f2}
@@ -38,7 +38,7 @@ button.shot{padding:.5rem 1.4rem;background:#2563eb;color:#fff;border:0;border-r
 </header>
 <main>
 <div class="card">
-<h1>{{ device.name }} <span class="badge {{ device.status }}">{% if device.status == "online" %}在线{% else %}离线{% endif %}</span></h1>
+<h1>{{ device.name }} <span class="badge {{ device.status }}">{% if device.status == "online" %}在线{% else if device.status == "idle" %}待机{% else %}离线{% endif %}</span></h1>
 <div class="meta">
 电量：{{ device.battery }}　屏幕：{{ device.screen }}　网络：{{ device.network }}　最后心跳：{{ device.last_seen }}<br>
 {{ device.info }}　ID：{{ device.id }}

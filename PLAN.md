@@ -186,12 +186,13 @@ agent/
 | 防卸载/保活 | 普通路线弱；DeviceOwner（二期）可禁卸载。联想 ZUXOS 需手动开自启动 + 电池优化白名单 |
 | 远程锁屏 | 二期 DeviceOwner lockNow() |
 
-### 6.3 保活策略（真机实测结论，Lenovo ZUXOS / Android 16）
-- **FGS 类型必须用 specialUse**：dataSync 在 Android 15+ 有 6h/24h 运行配额，实测触发 `ForegroundServiceStartNotAllowedException` 崩溃；specialUse 无配额
-- **ZUXOS 自启动白名单是硬前提**：不开启时 ZuiAutoRunManager 拦截一切后台拉起（含系统 JobScheduler），adb 无法绕过（appops/ContentProvider 均被拒），必须 UI 手动开启
-- 三层保活：START_STICKY 自恢复（白名单开启后实测 10s 内重启）+ JobScheduler 看门狗（15min，persisted）+ BOOT_COMPLETED 自启
+### 6.3 保活与在线语义（真机实测结论，Lenovo ZUXOS / Android 16 + Huawei / Android 12）
+- **在线语义**：亮屏使用期间必须在线；灭屏 = 待机（idle，灰色徽标，不告警）；亮屏期间失联 = 真离线（红色，告警）。Agent 灭屏主动 graceful close（先送 screen_off 事件再 ws.close，cancel 会丢帧）、零锁零耗电；亮屏信号立即重连
+- **FGS 类型**：Android 14+ specialUse（dataSync 有 6h/24h 配额会崩溃）；12–13 回退 dataSync；拍照叠加 camera
+- **厂商自启动白名单是硬前提**：不开启时 ZuiAutoRunManager/华为管家拦截一切后台拉起（含 JobScheduler），adb 无法绕过，必须 UI 手动开启
+- 四层保活：START_STICKY + JobScheduler 看门狗（15min persisted）+ AlarmManager 闹钟链（setAndAllowWhileIdle 15min，进程死后系统仍触发）+ BOOT_COMPLETED
+- 重连：网络恢复回调立即重连；退避上限 10s、成功重置
 - 电池优化白名单：adb `dumpsys deviceidle whitelist +包名` 可代劳
-- 前台服务常驻通知（对孩子透明）；agent 异常上报 agent_warning；服务端离线告警兜底
 
 ### 6.4 控制通道初始化（C1，家长操作手册）
 1. 平板装官方 RustDesk APK

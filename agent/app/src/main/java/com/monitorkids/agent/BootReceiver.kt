@@ -9,6 +9,7 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED && Config.isEnrolled(ctx)) {
             AgentService.start(ctx)
             WatchdogJobService.schedule(ctx)
+            AlarmReceiver.schedule(ctx)
         }
     }
 }
