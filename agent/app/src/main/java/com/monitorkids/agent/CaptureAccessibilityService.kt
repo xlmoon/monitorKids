@@ -15,6 +15,12 @@ class CaptureAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         instance = this
+        // 无障碍服务由系统绑定：进程被杀后系统会重启进程重绑，
+        // 借此拉起主服务，构成无 root 下最强的自启动/复活锚点
+        if (Config.isEnrolled(this)) {
+            AgentService.start(this)
+            AlarmReceiver.schedule(this)
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}

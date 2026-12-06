@@ -191,6 +191,8 @@ agent/
 - **FGS 类型**：Android 14+ specialUse（dataSync 有 6h/24h 配额会崩溃）；12–13 回退 dataSync；拍照叠加 camera
 - **厂商自启动白名单是硬前提**：不开启时 ZuiAutoRunManager/华为管家拦截一切后台拉起（含 JobScheduler），adb 无法绕过，必须 UI 手动开启
 - 四层保活：START_STICKY + JobScheduler 看门狗（15min persisted）+ AlarmManager 闹钟链（setAndAllowWhileIdle 15min，进程死后系统仍触发）+ BOOT_COMPLETED
+- **复活锚点（无 root 最强自启动）**：CaptureAccessibilityService 由系统绑定，进程被杀后系统自动重启进程重绑；onServiceConnected 内拉起 AgentService + 重排闹钟。华为实测：未开白名单杀进程后仍自动复活重连
+- 真·系统服务（/system/priv-app）需 root/刷机；华为 2018 起停发解锁码，该路不可行；DeviceOwner（二期）防卸载防篡改但不豁免厂商杀进程
 - 重连：网络恢复回调立即重连；退避上限 10s、成功重置
 - 电池优化白名单：adb `dumpsys deviceidle whitelist +包名` 可代劳
 
