@@ -100,7 +100,7 @@ class AgentService : Service() {
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             } else if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST)
+                startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             } else {
                 startForeground(NOTIF_ID, notif)
             }
@@ -287,6 +287,11 @@ class AgentService : Service() {
                             startForeground(
                                 NOTIF_ID, buildNotification(),
                                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
+                            )
+                        } else if (Build.VERSION.SDK_INT >= 29) {
+                            startForeground(
+                                NOTIF_ID, buildNotification(),
+                                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
                             )
                         }
                     } catch (e: Exception) {

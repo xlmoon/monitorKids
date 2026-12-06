@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据管理 - monitorKids</title>
+<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#f5f6f8;margin:0;color:#1f2937}
+header{background:#fff;padding:.8rem 1.2rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+header h1{font-size:1.1rem;margin:0}
+header a{margin-left:1rem;color:#2563eb;text-decoration:none;font-size:.9rem}
+button.logout{background:none;border:0;color:#2563eb;cursor:pointer;font-size:.9rem}
+main{padding:1.2rem;max-width:720px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:1.2rem;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+h1{font-size:1.1rem}
+label{display:block;font-size:.9rem;color:#6b7280;margin:.7rem 0 .2rem}
+select,input[type=datetime-local]{padding:.5rem;border:1px solid #d0d4da;border-radius:8px;font-size:.95rem;width:100%;box-sizing:border-box}
+.types label{display:inline-block;margin:.3rem 1rem .3rem 0;color:#1f2937}
+.warn{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:.7rem;font-size:.9rem;margin:.9rem 0}
+button.del{width:100%;padding:.65rem;background:#dc2626;color:#fff;border:0;border-radius:8px;font-size:1rem;cursor:pointer}
+.result{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:8px;padding:.7rem;font-size:.9rem;margin-bottom:.9rem}
+.meta{color:#6b7280;font-size:.85rem}
+</style>
+</head>
+<body>
+{% include "header.html" %}
+<main>
+<div class="card">
+<h1>历史数据管理</h1>
+{% if !result.is_empty() %}<div class="result">{{ result }}</div>{% endif %}
+<p class="meta">按时间范围删除设备上报的历史数据。媒体类型会同时删除磁盘文件。删除不可恢复（每日备份除外）。</p>
+<form method="post" action="/data/delete">
+<label>设备</label>
+<select name="device_id">
+<option value="">全部设备</option>
+{% for d in devices %}
+<option value="{{ d.id }}">{{ d.name }}</option>
+{% endfor %}
+</select>
+<label>开始时间</label>
+<input type="datetime-local" name="start" required>
+<label>结束时间</label>
+<input type="datetime-local" name="end" required>
+<label>数据类型</label>
+<div class="types">
+<label><input type="checkbox" name="types" value="events"> 事件时间线</label>
+<label><input type="checkbox" name="types" value="usage"> 使用统计</label>
+<label><input type="checkbox" name="types" value="media"> 截图/照片</label>
+<label><input type="checkbox" name="types" value="alerts"> 告警记录</label>
+<label><input type="checkbox" name="types" value="commands"> 指令记录</label>
+</div>
+<div class="warn"><label style="display:inline;color:#b91c1c;margin:0"><input type="checkbox" name="confirm" value="yes" required> 我确认删除上述范围内所选数据（不可恢复）</label></div>
+<button class="del" type="submit">删除所选历史数据</button>
+</form>
+</div>
+</main>
+</body>
+</html>

@@ -48,7 +48,7 @@ adb shell settings put secure accessibility_enabled 1
 ## 五、已知平台结论（实测）
 | 项 | 结论 |
 |----|------|
-| FGS 类型 | 必须 specialUse（dataSync 有 6h/24h 配额会崩溃）；拍照时升级 specialUse\|camera |
+| FGS 类型 | Android 14+ 用 specialUse（dataSync 有 6h/24h 配额会崩溃）；Android 12–13 自动回退 dataSync（无配额限制）；拍照时叠加 camera 类型 |
 | 联想自启动 | 不开白名单则 JobScheduler/START_STICKY 全部失效 |
 | 无障碍设置 | 重装 App 后可能被系统重置，需重新执行第三节命令 |
 | 相机 while-in-use | TB710FU/Android 16 实测亮屏+灭屏后台拍照均成功；其他机型需复测 |

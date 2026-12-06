@@ -66,6 +66,8 @@ async fn main() {
         .route("/alerts/read-all", axum::routing::post(web::alerts_read_all))
         .route("/fragments/alert-badge", axum::routing::get(web::alert_badge))
         .route("/password", axum::routing::get(web::password_page).post(web::password_post))
+        .route("/data", axum::routing::get(web::data_page))
+        .route("/data/delete", axum::routing::post(web::data_delete))
         .route("/devices/{id}/commands", axum::routing::post(web::commands_create))
         .route("/fragments/media/{id}", axum::routing::get(web::media_frag))
         .route("/media/{id}", axum::routing::get(web::media_file))

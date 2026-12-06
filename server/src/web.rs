@@ -818,3 +818,130 @@ pub async fn stream_frag(_a: Authed, State(st): State<AppState>, Path(device_id)
             .unwrap(),
     )
 }
+
+// ---------- 历史数据管理 ----------
+
+#[derive(Template)]
+#[template(path = "data.html")]
+struct DataTpl {
+    devices: Vec<DeviceOpt>,
+    result: String,
+}
+
+pub async fn data_page(_a: Authed, State(st): State<AppState>) -> Html<String> {
+    Html(DataTpl { devices: device_opts(&st), result: String::new() }.render().unwrap())
+}
+
+#[derive(Deserialize)]
+pub struct DataDeleteForm {
+    device_id: String,
+    start: String,
+    end: String,
+    #[serde(default)]
+    types: Vec<String>,
+    confirm: Option<String>,
+}
+
+fn parse_cn_dt(s: &str) -> Option<i64> {
+    let ndt = chrono::NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M").ok()?;
+    use chrono::TimeZone;
+    Some(
+        chrono::FixedOffset::east_opt(8 * 3600)?
+            .from_local_datetime(&ndt)
+            .single()?
+            .timestamp(),
+    )
+}
+
+pub async fn data_delete(_a: Authed, State(st): State<AppState>, body: String) -> Html<String> {
+    let pairs: Vec<(String, String)> = serde_urlencoded::from_str(&body).unwrap_or_default();
+    let get = |k: &str| pairs.iter().find(|(key, _)| key == k).map(|(_, v)| v.clone()).unwrap_or_default();
+    let f = DataDeleteForm {
+        device_id: get("device_id"),
+        start: get("start"),
+        end: get("end"),
+        types: pairs.iter().filter(|(k, _)| k == "types").map(|(_, v)| v.clone()).collect(),
+        confirm: pairs.iter().find(|(k, _)| k == "confirm").map(|(_, v)| v.clone()),
+    };
+    let fail = |msg: &str| {
+        Html(DataTpl { devices: device_opts(&st), result: msg.into() }.render().unwrap())
+    };
+    if f.confirm.as_deref() != Some("yes") {
+        return fail("未勾选确认，未执行删除");
+    }
+    let Some(start) = parse_cn_dt(&f.start) else { return fail("开始时间格式错误") };
+    let Some(end) = parse_cn_dt(&f.end) else { return fail("结束时间格式错误") };
+    if end < start {
+        return fail("结束时间早于开始时间");
+    }
+    if f.types.is_empty() {
+        return fail("未选择任何数据类型");
+    }
+    let dev_filter = if f.device_id.is_empty() { None } else { Some(f.device_id.clone()) };
+    let mut report = Vec::new();
+    let mut media_paths: Vec<String> = Vec::new();
+
+    let conn = st.db.lock().unwrap();
+    for t in &f.types {
+        let sql = match t.as_str() {
+            "events" => "DELETE FROM events WHERE server_ts BETWEEN ?1 AND ?2",
+            "usage" => "DELETE FROM usage_daily WHERE date BETWEEN ?1 AND ?2",
+            "media" => "DELETE FROM media WHERE created_at BETWEEN ?1 AND ?2",
+            "alerts" => "DELETE FROM alerts WHERE created_at BETWEEN ?1 AND ?2",
+            "commands" => "DELETE FROM commands WHERE created_at BETWEEN ?1 AND ?2",
+            _ => continue,
+        };
+        let n = if t == "usage" {
+            use chrono::TimeZone;
+            let off = chrono::FixedOffset::east_opt(8 * 3600).unwrap();
+            let d1 = off.timestamp_opt(start, 0).unwrap().format("%Y-%m-%d").to_string();
+            let d2 = off.timestamp_opt(end, 0).unwrap().format("%Y-%m-%d").to_string();
+            match &dev_filter {
+                Some(d) => conn.execute(
+                    "DELETE FROM usage_daily WHERE date BETWEEN ?1 AND ?2 AND device_id=?3",
+                    rusqlite::params![d1, d2, d],
+                ),
+                None => conn.execute(
+                    "DELETE FROM usage_daily WHERE date BETWEEN ?1 AND ?2",
+                    rusqlite::params![d1, d2],
+                ),
+            }
+        } else {
+            if t == "media" {
+                let mut stmt = match &dev_filter {
+                    Some(d) => conn.prepare("SELECT path FROM media WHERE created_at BETWEEN ?1 AND ?2 AND device_id=?3").unwrap(),
+                    None => conn.prepare("SELECT path FROM media WHERE created_at BETWEEN ?1 AND ?2").unwrap(),
+                };
+                media_paths = match &dev_filter {
+                    Some(d) => stmt.query_map(rusqlite::params![start, end, d], |r| r.get::<_, String>(0)).unwrap().filter_map(|r| r.ok()).collect(),
+                    None => stmt.query_map(rusqlite::params![start, end], |r| r.get::<_, String>(0)).unwrap().filter_map(|r| r.ok()).collect(),
+                };
+            }
+            match &dev_filter {
+                Some(d) => conn.execute(
+                    &format!("{sql} AND device_id=?3"),
+                    rusqlite::params![start, end, d],
+                ),
+                None => conn.execute(sql, rusqlite::params![start, end]),
+            }
+        };
+        report.push(format!("{t}: {} 条", n.unwrap_or(0)));
+    }
+    drop(conn);
+    let files = media_paths.len();
+    for p in &media_paths {
+        let _ = std::fs::remove_file(p);
+    }
+    if files > 0 {
+        report.push(format!("媒体文件: {files} 个"));
+    }
+    tracing::warn!(?f.types, device = ?dev_filter, "history data deleted");
+    Html(
+        DataTpl {
+            devices: device_opts(&st),
+            result: format!("已删除 → {}", report.join("；")),
+        }
+        .render()
+        .unwrap(),
+    )
+}
