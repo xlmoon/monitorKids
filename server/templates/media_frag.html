@@ -1,0 +1,33 @@
+<div class="card">
+<h1>远程取证</h1>
+<form method="post" action="/devices/{{ device_id }}/commands" style="display:inline">
+<input type="hidden" name="type" value="screenshot">
+<button class="shot" type="submit">截图</button>
+</form>
+<form method="post" action="/devices/{{ device_id }}/commands" style="display:inline;margin-left:.6rem">
+<input type="hidden" name="type" value="photo">
+<input type="hidden" name="lens" value="front">
+<button class="shot" type="submit">前置拍照</button>
+</form>
+<span class="meta">（截图需无障碍服务；拍照受系统 while-in-use 限制，仅部分场景可用）</span>
+<p style="margin:.6rem 0 0"><a href="/stream/{{ device_id }}" style="color:#2563eb">→ 实时屏幕（1fps 直播）</a></p>
+{% if !cmds.is_empty() %}
+<p class="meta">最近指令：
+{% for c in cmds %}
+{{ c.time }} {{ c.kind_label }} → {% if c.status == "done" %}完成{% else if c.status == "pending" %}执行中{% else %}失败{% endif %}　
+{% endfor %}
+</p>
+{% endif %}
+{% if media.is_empty() %}
+<p class="meta">暂无媒体</p>
+{% else %}
+<div class="gallery">
+{% for m in media %}
+<figure>
+<a href="/media/{{ m.id }}" target="_blank"><img src="/media/{{ m.id }}" alt="{{ m.kind_label }}" loading="lazy"></a>
+<figcaption>{{ m.kind_label }} {{ m.time }}</figcaption>
+</figure>
+{% endfor %}
+</div>
+{% endif %}
+</div>

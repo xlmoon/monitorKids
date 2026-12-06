@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>规则 - monitorKids</title>
+<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#f5f6f8;margin:0;color:#1f2937}
+header{background:#fff;padding:.8rem 1.2rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+header h1{font-size:1.1rem;margin:0}
+header a{margin-left:1rem;color:#2563eb;text-decoration:none;font-size:.9rem}
+button.logout{background:none;border:0;color:#2563eb;cursor:pointer;font-size:.9rem}
+main{padding:1.2rem;max-width:960px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:1rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+h1{font-size:1.1rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid #eef0f2}
+th{color:#6b7280;font-weight:500}
+select,input{padding:.5rem;border:1px solid #d0d4da;border-radius:8px;font-size:.95rem;margin:.2rem .4rem .2rem 0}
+button.act{padding:.3rem .8rem;border:0;border-radius:6px;cursor:pointer;font-size:.85rem}
+.del{background:#fee2e2;color:#dc2626}.tog{background:#e0e7ff;color:#2563eb}
+.add{background:#2563eb;color:#fff;padding:.55rem 1.4rem;border:0;border-radius:8px;cursor:pointer}
+.off{color:#9ca3af}
+label{font-size:.9rem;color:#6b7280}
+</style>
+</head>
+<body>
+{% include "header.html" %}
+<main>
+<div class="card">
+<h1>新增规则</h1>
+<form method="post" action="/rules">
+<select name="kind" hx-get="/fragments/rule-form" hx-trigger="change" hx-target="#rule-fields" hx-include="this">
+<option value="time_window">时段规则（禁止时段内使用）</option>
+<option value="app_blacklist">应用黑名单</option>
+<option value="duration">连续使用上限</option>
+<option value="offline">离线告警</option>
+</select>
+<span id="rule-fields">{% include "rule_form.html" %}</span>
+<button class="add" type="submit">添加</button>
+</form>
+</div>
+<div class="card">
+<h1>已有规则</h1>
+{% if rules.is_empty() %}<p class="off">还没有规则</p>{% endif %}
+<table>
+<tr><th>适用范围</th><th>类型</th><th>参数</th><th>状态</th><th>操作</th></tr>
+{% for r in rules %}
+<tr>
+<td>{{ r.device_label }}</td>
+<td>{{ r.kind_label }}</td>
+<td>{{ r.params_desc }}</td>
+<td>{% if r.enabled %}启用{% else %}<span class="off">停用</span>{% endif %}</td>
+<td>
+<form method="post" action="/rules/{{ r.id }}/toggle" style="display:inline"><button class="act tog" type="submit">{% if r.enabled %}停用{% else %}启用{% endif %}</button></form>
+<form method="post" action="/rules/{{ r.id }}/delete" style="display:inline"><button class="act del" type="submit">删除</button></form>
+</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+</main>
+</body>
+</html>

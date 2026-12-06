@@ -1,0 +1,11 @@
+{
+	auto_https disable_redirects
+	default_sni {$MK_PUBLIC_HOST}
+}
+
+# 自签证书（tls internal）。升级可信证书：改用域名站点块 + Let's Encrypt，
+# 并临时放行 80 端口完成验证（见 docs/setup.md）。
+https://{$MK_PUBLIC_HOST}:{$MK_PUBLIC_PORT} {
+	tls internal
+	reverse_proxy 127.0.0.1:8080
+}

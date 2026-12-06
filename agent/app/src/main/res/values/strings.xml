@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">monitorKids Agent</string>
+    <string name="accessibility_desc">家长守护：用于按需截取屏幕画面供家长查看。启用后不会读取屏幕文字内容。</string>
+</resources>

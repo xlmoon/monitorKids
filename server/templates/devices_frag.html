@@ -1,0 +1,16 @@
+{% if devices.is_empty() %}
+<div class="empty">还没有设备。点右上角「绑定新设备」开始。</div>
+{% endif %}
+{% for d in devices %}
+<div class="card">
+<h2><a href="/devices/{{ d.id }}">{{ d.name }}</a>
+<span class="badge {{ d.status }}">{% if d.status == "online" %}在线{% else %}离线{% endif %}</span></h2>
+<div class="meta">
+电量：{{ d.battery }}　屏幕：{{ d.screen }}　网络：{{ d.network }}<br>
+当前应用：{{ d.current_app }}<br>
+最后心跳：{{ d.last_seen }}<br>
+{{ d.info }}<br>
+ID：{{ d.id }}
+</div>
+</div>
+{% endfor %}

@@ -1,0 +1,17 @@
+<select name="device_id">
+<option value="">全局（所有设备）</option>
+{% for d in devices %}
+<option value="{{ d.id }}">{{ d.name }}</option>
+{% endfor %}
+</select>
+{% if kind == "time_window" %}
+<label>开始</label><input type="time" name="start" value="21:00" required>
+<label>结束</label><input type="time" name="end" value="07:00" required>
+{% else if kind == "app_blacklist" %}
+<input name="packages" placeholder="包名，逗号分隔，如 com.tencent.game" size="40" required>
+{% else if kind == "duration" %}
+<label>上限</label><input name="minutes" type="number" value="20" min="1" style="width:5rem"> 分钟
+<input name="package" placeholder="包名（留空=任意应用）" size="28">
+{% else if kind == "offline" %}
+<label>离线超过</label><input name="minutes" type="number" value="10" min="1" style="width:5rem"> 分钟告警
+{% endif %}

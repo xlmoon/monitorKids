@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实时屏幕 - monitorKids</title>
+<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#111827;margin:0;color:#f9fafb}
+header{background:#fff;padding:.8rem 1.2rem;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:1.1rem;margin:0;color:#1f2937}
+header a{margin-left:1rem;color:#2563eb;text-decoration:none;font-size:.9rem}
+main{padding:1rem;max-width:1100px;margin:0 auto;text-align:center}
+#live img{max-width:100%;border-radius:8px;background:#000}
+.bar{margin:.8rem 0}
+button.act{padding:.5rem 1.4rem;border:0;border-radius:8px;cursor:pointer;font-size:.95rem;margin:0 .3rem}
+.start{background:#16a34a;color:#fff}.stop{background:#dc2626;color:#fff}
+.meta{color:#9ca3af;font-size:.85rem}
+.off{color:#9ca3af;padding:3rem}
+</style>
+</head>
+<body>
+<header>
+<h1>实时屏幕 · {{ device_name }}</h1>
+<nav><a href="/devices/{{ device_id }}">设备详情</a><a href="/">总览</a></nav>
+</header>
+<main>
+<div id="live" hx-get="/fragments/stream/{{ device_id }}" hx-trigger="load, every 1s" hx-swap="innerHTML"></div>
+</main>
+</body>
+</html>

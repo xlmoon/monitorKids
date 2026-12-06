@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绑定新设备 - monitorKids</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f5f6f8;margin:0;color:#1f2937}
+header{background:#fff;padding:.8rem 1.2rem;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+header a{color:#2563eb;text-decoration:none;font-size:.9rem}
+main{padding:1.2rem;max-width:640px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:1.2rem;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+input{width:100%;box-sizing:border-box;padding:.6rem;margin:.6rem 0;border:1px solid #d0d4da;border-radius:8px;font-size:1rem}
+button{padding:.6rem 1.4rem;background:#2563eb;color:#fff;border:0;border-radius:8px;font-size:1rem;cursor:pointer}
+code{display:block;background:#f3f4f6;padding:.6rem;border-radius:8px;margin:.4rem 0;word-break:break-all;font-size:.9rem}
+h1{font-size:1.1rem}
+</style>
+</head>
+<body>
+<header><a href="/">← 返回总览</a></header>
+<main>
+<div class="card">
+{% if created %}
+<h1>设备已创建</h1>
+<p>在 Agent App（或模拟设备）中使用以下信息绑定：</p>
+<label>设备 ID</label><code>{{ device_id }}</code>
+<label>设备 Token（仅显示一次，请保存）</label><code>{{ token }}</code>
+<label>接入地址</label><code>{{ ws_url }}</code>
+{% else %}
+<h1>绑定新设备</h1>
+<form method="post" action="/enroll">
+<input name="name" placeholder="设备名称，如：女儿平板" required>
+<button type="submit">创建设备</button>
+</form>
+{% endif %}
+</div>
+</main>
+</body>
+</html>

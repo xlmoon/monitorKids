@@ -1,0 +1,14 @@
+reference/
+server/target/
+server/data/
+agent/build/
+agent/.gradle/
+agent/app/build/
+agent/local.properties
+*.pem
+*.db
+*.db-wal
+*.db-shm
+.DS_Storeconfig.sh
+config.env
+agent/app/src/main/res/raw/caddy_root.crt

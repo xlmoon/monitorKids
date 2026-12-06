@@ -1,0 +1,18 @@
+{% if active %}
+<div class="bar">
+<form method="post" action="/devices/{{ device_id }}/stream" style="display:inline">
+<input type="hidden" name="action" value="stop">
+<button class="act stop" type="submit">停止直播</button>
+</form>
+<span class="meta">1 帧/秒 · 单次最长 5 分钟 · 灭屏自动暂停</span>
+</div>
+<img src="/stream/frame/{{ device_id }}?t={{ ts }}" alt="实时屏幕">
+{% else %}
+<div class="off">直播未开启</div>
+<div class="bar">
+<form method="post" action="/devices/{{ device_id }}/stream" style="display:inline">
+<input type="hidden" name="action" value="start">
+<button class="act start" type="submit">开始实时屏幕（5 分钟）</button>
+</form>
+</div>
+{% endif %}

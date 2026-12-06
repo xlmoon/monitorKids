@@ -1,0 +1,16 @@
+[Unit]
+Description=monitorKids server
+After=network.target
+
+[Service]
+ExecStart=/opt/monitorkids/bin/monitorkids-server
+WorkingDirectory=/opt/monitorkids
+EnvironmentFile=/opt/monitorkids/config.env
+Environment=MK_DATA_DIR=/opt/monitorkids/data
+Environment=MK_LISTEN=127.0.0.1:8080
+Restart=always
+RestartSec=3
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

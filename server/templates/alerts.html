@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>告警中心 - monitorKids</title>
+<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;background:#f5f6f8;margin:0;color:#1f2937}
+header{background:#fff;padding:.8rem 1.2rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+header h1{font-size:1.1rem;margin:0}
+header a{margin-left:1rem;color:#2563eb;text-decoration:none;font-size:.9rem}
+button.logout{background:none;border:0;color:#2563eb;cursor:pointer;font-size:.9rem}
+main{padding:1.2rem;max-width:960px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:1rem;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+h1{font-size:1.1rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid #eef0f2}
+th{color:#6b7280;font-weight:500}
+.unread{background:#fef9c3}
+button.act{padding:.3rem .8rem;border:0;border-radius:6px;background:#e0e7ff;color:#2563eb;cursor:pointer;font-size:.85rem}
+.readall{background:#2563eb;color:#fff;padding:.5rem 1.2rem;border:0;border-radius:8px;cursor:pointer;margin-bottom:.8rem}
+.off{color:#9ca3af}
+</style>
+</head>
+<body>
+{% include "header.html" %}
+<main>
+<div class="card">
+<h1>告警中心</h1>
+<form method="post" action="/alerts/read-all"><button class="readall" type="submit">全部标为已读</button></form>
+{% if alerts.is_empty() %}<p class="off">暂无告警</p>{% endif %}
+<table>
+<tr><th>时间</th><th>设备</th><th>类型</th><th>内容</th><th></th></tr>
+{% for a in alerts %}
+<tr{% if !a.read %} class="unread"{% endif %}>
+<td>{{ a.time }}</td>
+<td>{{ a.device_name }}</td>
+<td>{{ a.kind_label }}</td>
+<td>{{ a.message }}</td>
+<td>{% if !a.read %}<form method="post" action="/alerts/{{ a.id }}/read"><button class="act" type="submit">已读</button></form>{% else %}<span class="off">已读</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+</main>
+</body>
+</html>
