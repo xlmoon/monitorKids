@@ -310,6 +310,31 @@ class AgentService : Service() {
 
     @Volatile private var currentWs: WebSocket? = null
 
+    private suspend fun ensureCapture(): CaptureAccessibilityService? {
+        CaptureAccessibilityService.instance?.let { return it }
+        runCatching {
+            val cn = android.content.ComponentName(
+                this, CaptureAccessibilityService::class.java
+            ).flattenToString()
+            val cr = contentResolver
+            val cur = android.provider.Settings.Secure.getString(
+                cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ) ?: ""
+            android.provider.Settings.Secure.putString(
+                cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, ""
+            )
+            android.provider.Settings.Secure.putString(
+                cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                if (cur.contains(cn)) cur else if (cur.isEmpty()) cn else "$cur:$cn"
+            )
+            android.provider.Settings.Secure.putInt(
+                cr, android.provider.Settings.Secure.ACCESSIBILITY_ENABLED, 1
+            )
+        }
+        delay(3000)
+        return CaptureAccessibilityService.instance
+    }
+
     private fun handleCmd(payload: JSONObject) {
         val cmdId = payload.optLong("commandId")
         val cmdType = payload.optString("cmdType")
@@ -318,7 +343,7 @@ class AgentService : Service() {
         scope.launch {
             when (cmdType) {
                 "screenshot" -> {
-                    val svc = CaptureAccessibilityService.instance
+                    val svc = ensureCapture()
                     if (svc == null) {
                         cmdResult(cmdId, "failed", "accessibility_not_enabled")
                         return@launch
@@ -374,8 +399,8 @@ class AgentService : Service() {
                             Log.i(TAG, "stream started (${maxSec}s)")
                             while (isActive && System.currentTimeMillis() < end) {
                                 val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-                                val svc = CaptureAccessibilityService.instance
-                                if (pm.isInteractive && svc != null) {
+                                val svc = if (pm.isInteractive) ensureCapture() else null
+                                if (svc != null) {
                                     val bmp = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
                                         svc.capture { cont.resume(it) {} }
                                     }

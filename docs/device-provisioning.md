@@ -29,6 +29,8 @@ adb shell dumpsys deviceidle whitelist +com.monitorkids.agent
 adb shell settings put secure enabled_accessibility_services \
   com.monitorkids.agent/com.monitorkids.agent.CaptureAccessibilityService
 adb shell settings put secure accessibility_enabled 1
+# 自愈权限：无障碍被系统重置时 Agent 可自行重写设置触发重绑（华为重启后常见）
+adb shell pm grant com.monitorkids.agent android.permission.WRITE_SECURE_SETTINGS
 ```
 
 **必须手动（adb 无法绕过）：**
