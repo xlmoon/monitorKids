@@ -7,9 +7,10 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+<div class="aurora-background"><div class="aurora aurora-1"></div><div class="aurora aurora-2"></div><div class="aurora aurora-3"></div><div class="aurora aurora-4"></div><div class="stars"></div></div>
 <div class="login-wrap">
 <div class="login-card">
-<div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg></span>monitorKids</div>
+<div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg></span><span class="grad">monitorKids</span></div>
 <div class="sub">家庭设备守护控制台</div>
 {% if !error.is_empty() %}<div class="alertbox err">{{ error }}</div>{% endif %}
 <form method="post" action="/login">

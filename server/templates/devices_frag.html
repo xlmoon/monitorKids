@@ -15,7 +15,6 @@
 <div>网络<b>{{ d.network }}</b></div>
 <div>最后心跳<b>{{ d.last_seen }}</b></div>
 </div>
-<div class="app">当前应用　<b>{{ d.current_app }}</b></div>
-<div class="muted" style="font-size:12px;margin-top:10px">{{ d.info }}</div>
+<div class="app">当前应用　<b>{{ d.current_app }}</b>　·　<span title="{{ d.info }}">{{ d.info }}</span></div>
 </div>
 {% endfor %}
