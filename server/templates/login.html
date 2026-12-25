@@ -7,18 +7,27 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<div class="aurora-background"><div class="aurora aurora-1"></div><div class="aurora aurora-2"></div><div class="aurora aurora-3"></div><div class="aurora aurora-4"></div><div class="stars"></div></div>
 <div class="login-wrap">
 <div class="login-card">
-<div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg></span><span class="grad">monitorKids</span></div>
-<div class="sub">家庭设备守护控制台</div>
+<div class="login-head">
+<span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg></span>
+<div>
+<div class="t">monitorKids <span class="grad">控制台</span></div>
+<div class="s">◆ 家庭设备运行状态监控系统 ◆</div>
+</div>
+</div>
+<div class="login-divider"></div>
 {% if !error.is_empty() %}<div class="alertbox err">{{ error }}</div>{% endif %}
 <form method="post" action="/login">
-<div class="field"><label>用户名</label><input name="username" autofocus required></div>
-<div class="field"><label>密码</label><input name="password" type="password" required></div>
-<button class="btn primary" type="submit" style="width:100%;justify-content:center">登录</button>
+<div class="field"><label>用 户 名</label><input name="username" autofocus required autocomplete="username"></div>
+<div class="field"><label>密　码</label><input name="password" type="password" required autocomplete="current-password"></div>
+<button class="btn primary" type="submit" style="width:100%;justify-content:center;letter-spacing:4px">登　录</button>
 </form>
+<div class="login-foot">SYSTEM v0.1 · <span id="mk-clock"></span></div>
 </div>
 </div>
+<script>
+setInterval(function(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};var w=["日","一","二","三","四","五","六"];var e=document.getElementById("mk-clock");if(e)e.textContent=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+" 星期"+w[d.getDay()]},250);
+</script>
 </body>
 </html>
