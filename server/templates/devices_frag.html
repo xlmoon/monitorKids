@@ -1,20 +1,16 @@
 {% if devices.is_empty() %}
-<div class="empty" style="grid-column:1/-1">
-<svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-<h3>还没有设备</h3>
-<p>点击右上角「添加设备」，按手册完成绑定后即可在此监控。</p>
-</div>
+<div class="empty"><p>还没有设备。点击右上角「添加设备」开始。</p></div>
 {% endif %}
 {% for d in devices %}
 <div class="dev">
 <h3><a href="/devices/{{ d.id }}">{{ d.name }}</a>
 <span class="badge {{ d.status }}">{% if d.status == "online" %}在线{% else if d.status == "idle" %}待机{% else %}离线{% endif %}</span></h3>
 <div class="meta">
-<div>电量<b>{{ d.battery }}</b></div>
-<div>屏幕<b>{{ d.screen }}</b></div>
-<div>网络<b>{{ d.network }}</b></div>
-<div>最后心跳<b>{{ d.last_seen }}</b></div>
+<span>电量<b>{{ d.battery }}</b></span>
+<span>屏幕<b>{{ d.screen }}</b></span>
+<span>网络<b>{{ d.network }}</b></span>
+<span>心跳<b>{{ d.last_seen }}</b></span>
 </div>
-<div class="app">当前应用　<b>{{ d.current_app }}</b>　·　<span title="{{ d.info }}">{{ d.info }}</span></div>
+<div class="app" title="{{ d.current_app }} · {{ d.info }}">{{ d.current_app }}</div>
 </div>
 {% endfor %}

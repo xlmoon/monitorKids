@@ -25,6 +25,21 @@ struct EventView {
     detail: String,
 }
 
+fn load_recent_alerts(st: &AppState, limit: i64) -> Vec<(String, String, String, bool)> {
+    let conn = st.db.lock().unwrap();
+    let mut stmt = conn
+        .prepare(
+            "SELECT a.message, COALESCE(d.name, a.device_id), datetime(a.created_at+8*3600,'unixepoch'), a.read_at IS NOT NULL
+             FROM alerts a LEFT JOIN devices d ON d.id=a.device_id
+             ORDER BY a.created_at DESC LIMIT ?1",
+        )
+        .unwrap();
+    let rows = stmt
+        .query_map([limit], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+        .unwrap();
+    rows.filter_map(|r| r.ok()).collect()
+}
+
 struct UsageView {
     package: String,
     duration: String,
@@ -101,6 +116,8 @@ struct OverviewTpl {
     n_idle: usize,
     n_offline: usize,
     n_alerts: i64,
+    donut_style: String,
+    recent_alerts: Vec<(String, String, String, bool)>,
 }
 
 pub async fn overview(_a: Authed, State(st): State<AppState>) -> Html<String> {
@@ -114,8 +131,15 @@ pub async fn overview(_a: Authed, State(st): State<AppState>) -> Html<String> {
         conn.query_row("SELECT COUNT(*) FROM alerts WHERE read_at IS NULL", [], |r| r.get(0))
             .unwrap_or(0)
     };
+    let total = (n_online + n_idle + n_offline).max(1) as f64;
+    let p1 = n_online as f64 * 100.0 / total;
+    let p2 = p1 + n_idle as f64 * 100.0 / total;
+    let donut_style = format!(
+        "conic-gradient(#34d399 0% {p1:.1}%, #7da3cf {p1:.1}% {p2:.1}%, #ff5d5d {p2:.1}% 100%)"
+    );
+    let recent_alerts = load_recent_alerts(&st, 6);
     Html(
-        OverviewTpl { page: "overview", devices, n_total, n_online, n_idle, n_offline, n_alerts }
+        OverviewTpl { page: "overview", devices, n_total, n_online, n_idle, n_offline, n_alerts, donut_style, recent_alerts }
             .render()
             .unwrap(),
     )

@@ -30,10 +30,14 @@
 <div class="topbar">
 <div><h1>{% block page_title %}{% endblock %}</h1><div class="sub">{% block page_sub %}{% endblock %}</div></div>
 <div class="spacer"></div>
+<span class="clock" id="mk-clock"></span>
 {% block actions %}{% endblock %}
 </div>
 <div class="content">{% block content %}{% endblock %}</div>
 </div>
 </div>
+<script>
+setInterval(function(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};var w=["日","一","二","三","四","五","六"];var e=document.getElementById("mk-clock");if(e)e.textContent=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())+" 星期"+w[d.getDay()]},250);
+</script>
 </body>
 </html>
