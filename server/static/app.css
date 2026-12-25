@@ -20,7 +20,7 @@
   --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; }
+html, body { margin: 0; color-scheme: dark; }
 body {
   font-family: var(--font); color: var(--text); font-size: 13.5px; line-height: 1.5;
   background:
@@ -141,10 +141,16 @@ svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-wid
 .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
 input[type=text], input[type=password], input[type=number], input[type=time], input[type=datetime-local], select, textarea {
   width: 100%; padding: 7px 10px; border: 1px solid rgba(48, 128, 220, .4); border-radius: 2px;
-  font-size: 13px; font-family: var(--font); background: rgba(4, 12, 26, .6); color: var(--text); color-scheme: dark;
+  font-size: 13px; font-family: var(--font); background: #081120; color: var(--text);
+}
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #081120 inset;
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition: background-color 9999s ease-in-out 0s;
 }
 input::placeholder { color: var(--faint); }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(34, 211, 238, .18); }
+input:focus, select:focus, textarea:focus { outline: none; background: #0a1830; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(34, 211, 238, .18); }
 select option { background: var(--bg-2); }
 .checks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .checks label { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; font-size: 12.5px; color: var(--text); }
