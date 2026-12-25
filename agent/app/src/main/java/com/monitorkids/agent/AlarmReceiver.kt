@@ -11,6 +11,12 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         if (Config.isEnrolled(ctx)) {
             AgentService.start(ctx)
+            // 灭屏期间闹钟触发时上报存活，服务端可区分"睡觉"与"监控已死"
+            val pending = goAsync()
+            Thread {
+                runCatching { AlivePing.send(ctx) }
+                pending.finish()
+            }.start()
         }
         schedule(ctx)
     }

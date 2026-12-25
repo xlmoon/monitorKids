@@ -226,6 +226,11 @@ pub async fn offline_checker(st: AppState) {
         tick.tick().await;
         let stale: Vec<String> = {
             let conn = st.db.lock().unwrap();
+            // 待机超过 48 小时无任何存活信号 → 视为离线（平板关机或 Agent 已死）
+            let _ = conn.execute(
+                "UPDATE devices SET status='offline' WHERE status='idle' AND last_seen_at < ?1",
+                [db::now() - 48 * 3600],
+            );
             let mut stmt = conn
                 .prepare("SELECT id FROM devices WHERE status='online' AND last_seen_at < ?1")
                 .unwrap();

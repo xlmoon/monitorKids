@@ -1,34 +1,17 @@
-<!DOCTYPE html>
-<html lang="zh">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>monitorKids</title>
-<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
-<style>
-body{font-family:system-ui,sans-serif;background:#f5f6f8;margin:0;color:#1f2937}
-header{background:#fff;padding:.8rem 1.2rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-header h1{font-size:1.1rem;margin:0}
-header a{margin-left:1rem;color:#2563eb;text-decoration:none;font-size:.9rem}
-main{padding:1.2rem;max-width:960px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
-.card{background:#fff;border-radius:12px;padding:1rem;box-shadow:0 1px 6px rgba(0,0,0,.06);position:relative}
-.card h2{font-size:1rem;margin:0 0 .5rem}
-.card h2 a{color:#1f2937;text-decoration:none}
-.card h2 a::after{content:"";position:absolute;inset:0}
-.badge{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.75rem;color:#fff}
-.online{background:#16a34a}.offline{background:#dc2626}.idle{background:#9ca3af}
-.meta{font-size:.85rem;color:#6b7280;line-height:1.7}
-.empty{color:#6b7280;text-align:center;padding:3rem}
-button.logout{background:none;border:0;color:#2563eb;cursor:pointer;font-size:.9rem}
-</style>
-</head>
-<body>
-{% include "header.html" %}
-<main>
-<div id="devices" class="grid" hx-get="/fragments/devices" hx-trigger="every 5s" hx-swap="innerHTML">
+{% extends "base.html" %}
+{% block title %}总览 · monitorKids{% endblock %}
+{% block page_title %}设备总览{% endblock %}
+{% block page_sub %}实时状态 · 每 5 秒自动刷新{% endblock %}
+{% block actions %}<a class="btn primary" href="/enroll"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>添加设备</a>{% endblock %}
+{% block content %}
+<div class="stat-grid">
+<div class="stat"><span class="ico i-primary"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><div><div class="v">{{ n_total }}</div><div class="l">设备总数</div></div></div>
+<div class="stat"><span class="ico i-green"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><div><div class="v">{{ n_online }}</div><div class="l">在线使用中</div></div></div>
+<div class="stat"><span class="ico i-gray"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg></span><div><div class="v">{{ n_idle }}</div><div class="l">灭屏待机</div></div></div>
+<div class="stat"><span class="ico i-red"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span><div><div class="v">{{ n_offline }}</div><div class="l">异常离线</div></div></div>
+<div class="stat"><span class="ico i-amber"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 004 0"/></svg></span><div><div class="v">{{ n_alerts }}</div><div class="l">未读告警</div></div></div>
+</div>
+<div id="devices" class="dev-grid" hx-get="/fragments/devices" hx-trigger="every 5s" hx-swap="innerHTML">
 {% include "devices_frag.html" %}
 </div>
-</main>
-</body>
-</html>
+{% endblock %}

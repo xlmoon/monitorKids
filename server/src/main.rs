@@ -51,6 +51,12 @@ async fn main() {
     tokio::spawn(maintenance::maintenance_loop(st.clone()));
 
     let app = axum::Router::new()
+        .route("/static/app.css", axum::routing::get(|| async {
+            (
+                [(axum::http::header::CONTENT_TYPE, "text/css; charset=utf-8")],
+                include_str!("../static/app.css"),
+            )
+        }))
         .route("/login", axum::routing::get(auth::login_page).post(auth::login_post))
         .route("/logout", axum::routing::post(auth::logout))
         .route("/", axum::routing::get(web::overview))
@@ -77,6 +83,7 @@ async fn main() {
         .route("/fragments/stream/{id}", axum::routing::get(web::stream_frag))
         .route("/stream/frame/{id}", axum::routing::get(web::stream_frame_file))
         .route("/api/stream/frame", axum::routing::post(web::stream_frame_upload))
+        .route("/api/alive", axum::routing::post(web::alive_ping))
         .route("/ws/device", axum::routing::get(ws::ws_handler))
         .with_state(st);
 

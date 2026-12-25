@@ -29,6 +29,7 @@ struct UsageView {
     package: String,
     duration: String,
     launches: i64,
+    pct: u32,
 }
 
 fn fmt_duration(ms: i64) -> String {
@@ -93,12 +94,28 @@ fn load_devices(st: &AppState) -> Vec<DeviceView> {
 #[derive(Template)]
 #[template(path = "overview.html")]
 struct OverviewTpl {
+    page: &'static str,
     devices: Vec<DeviceView>,
+    n_total: usize,
+    n_online: usize,
+    n_idle: usize,
+    n_offline: usize,
+    n_alerts: i64,
 }
 
 pub async fn overview(_a: Authed, State(st): State<AppState>) -> Html<String> {
+    let devices = load_devices(&st);
+    let n_total = devices.len();
+    let n_online = devices.iter().filter(|d| d.status == "online").count();
+    let n_idle = devices.iter().filter(|d| d.status == "idle").count();
+    let n_offline = devices.iter().filter(|d| d.status == "offline").count();
+    let n_alerts: i64 = {
+        let conn = st.db.lock().unwrap();
+        conn.query_row("SELECT COUNT(*) FROM alerts WHERE read_at IS NULL", [], |r| r.get(0))
+            .unwrap_or(0)
+    };
     Html(
-        OverviewTpl { devices: load_devices(&st) }
+        OverviewTpl { page: "overview", devices, n_total, n_online, n_idle, n_offline, n_alerts }
             .render()
             .unwrap(),
     )
@@ -121,6 +138,7 @@ pub async fn devices_frag(_a: Authed, State(st): State<AppState>) -> Html<String
 #[derive(Template)]
 #[template(path = "device.html")]
 struct DeviceTpl {
+    page: &'static str,
     device: DeviceView,
     events: Vec<EventView>,
     usage: Vec<UsageView>,
@@ -162,21 +180,27 @@ pub async fn device_detail(_a: Authed, State(st): State<AppState>, Path(id): Pat
             .unwrap();
         let rows = stmt
             .query_map(rusqlite::params![id, usage_date], |r| {
-                Ok(UsageView {
-                    package: r.get(0)?,
-                    duration: fmt_duration(r.get(1)?),
-                    launches: r.get(2)?,
-                })
+                Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?))
             })
             .unwrap();
-        rows.filter_map(|r| r.ok()).collect()
+        let raw: Vec<(String, i64, i64)> = rows.filter_map(|r| r.ok()).collect();
+        let max = raw.iter().map(|(_, ms, _)| *ms).max().unwrap_or(1).max(1);
+        raw.into_iter()
+            .map(|(package, ms, launches)| UsageView {
+                package,
+                duration: fmt_duration(ms),
+                launches,
+                pct: (ms * 100 / max) as u32,
+            })
+            .collect()
     };
-    Html(DeviceTpl { device, events, usage, usage_date }.render().unwrap())
+    Html(DeviceTpl { page: "overview", device, events, usage, usage_date }.render().unwrap())
 }
 
 #[derive(Template)]
 #[template(path = "enroll.html")]
 struct EnrollTpl {
+    page: &'static str,
     device_id: String,
     token: String,
     ws_url: String,
@@ -186,6 +210,7 @@ struct EnrollTpl {
 pub async fn enroll_page(_a: Authed, State(st): State<AppState>) -> Html<String> {
     Html(
         EnrollTpl {
+            page: "enroll",
             device_id: String::new(),
             token: String::new(),
             ws_url: st.public_ws_url.clone(),
@@ -214,6 +239,7 @@ pub async fn enroll_post(_a: Authed, State(st): State<AppState>, Form(form): For
     }
     Html(
         EnrollTpl {
+            page: "enroll",
             device_id,
             token,
             ws_url: st.public_ws_url.clone(),
@@ -260,6 +286,7 @@ fn device_opts(st: &AppState) -> Vec<DeviceOpt> {
 #[derive(Template)]
 #[template(path = "rules.html")]
 struct RulesTpl {
+    page: &'static str,
     rules: Vec<RuleView>,
     devices: Vec<DeviceOpt>,
     kind: String,
@@ -312,7 +339,7 @@ pub async fn rules_page(_a: Authed, State(st): State<AppState>) -> Html<String> 
             .unwrap();
         rows.filter_map(|r| r.ok()).collect()
     };
-    Html(RulesTpl { rules, devices, kind: "time_window".into() }.render().unwrap())
+    Html(RulesTpl { page: "rules", rules, devices, kind: "time_window".into() }.render().unwrap())
 }
 
 #[derive(Template)]
@@ -401,6 +428,7 @@ struct AlertView {
 #[derive(Template)]
 #[template(path = "alerts.html")]
 struct AlertsTpl {
+    page: &'static str,
     alerts: Vec<AlertView>,
 }
 
@@ -428,7 +456,7 @@ pub async fn alerts_page(_a: Authed, State(st): State<AppState>) -> Html<String>
             .unwrap();
         rows.filter_map(|r| r.ok()).collect()
     };
-    Html(AlertsTpl { alerts }.render().unwrap())
+    Html(AlertsTpl { page: "alerts", alerts }.render().unwrap())
 }
 
 pub async fn alert_read(_a: Authed, State(st): State<AppState>, Path(id): Path<i64>) -> Redirect {
@@ -449,7 +477,7 @@ pub async fn alert_badge(_a: Authed, State(st): State<AppState>) -> Html<String>
         conn.query_row("SELECT COUNT(*) FROM alerts WHERE read_at IS NULL", [], |r| r.get(0))
             .unwrap_or(0)
     };
-    Html(if n > 0 { format!("({n})") } else { String::new() })
+    Html(if n > 0 { format!("<span class=\"count\">{n}</span>") } else { String::new() })
 }
 
 // ---------- 修改密码 ----------
@@ -457,12 +485,13 @@ pub async fn alert_badge(_a: Authed, State(st): State<AppState>) -> Html<String>
 #[derive(Template)]
 #[template(path = "password.html")]
 struct PasswordTpl {
+    page: &'static str,
     error: String,
     success: String,
 }
 
 pub async fn password_page(_a: Authed) -> Html<String> {
-    Html(PasswordTpl { error: String::new(), success: String::new() }.render().unwrap())
+    Html(PasswordTpl { page: "password", error: String::new(), success: String::new() }.render().unwrap())
 }
 
 #[derive(Deserialize)]
@@ -474,7 +503,7 @@ pub struct PasswordForm {
 
 pub async fn password_post(_a: Authed, State(st): State<AppState>, Form(f): Form<PasswordForm>) -> Html<String> {
     let fail = |msg: &str| {
-        Html(PasswordTpl { error: msg.into(), success: String::new() }.render().unwrap())
+        Html(PasswordTpl { page: "password", error: msg.into(), success: String::new() }.render().unwrap())
     };
     if f.new.len() < 8 {
         return fail("新密码至少 8 位");
@@ -495,7 +524,7 @@ pub async fn password_post(_a: Authed, State(st): State<AppState>, Form(f): Form
     let new_hash = bcrypt::hash(&f.new, bcrypt::DEFAULT_COST).unwrap();
     let conn = st.db.lock().unwrap();
     let _ = conn.execute("UPDATE users SET password_hash=?1 WHERE username='admin'", [&new_hash]);
-    Html(PasswordTpl { error: String::new(), success: "密码已修改".into() }.render().unwrap())
+    Html(PasswordTpl { page: "password", error: String::new(), success: "密码已修改".into() }.render().unwrap())
 }
 
 // ---------- 指令与媒体（M4） ----------
@@ -824,12 +853,13 @@ pub async fn stream_frag(_a: Authed, State(st): State<AppState>, Path(device_id)
 #[derive(Template)]
 #[template(path = "data.html")]
 struct DataTpl {
+    page: &'static str,
     devices: Vec<DeviceOpt>,
     result: String,
 }
 
 pub async fn data_page(_a: Authed, State(st): State<AppState>) -> Html<String> {
-    Html(DataTpl { devices: device_opts(&st), result: String::new() }.render().unwrap())
+    Html(DataTpl { page: "data", devices: device_opts(&st), result: String::new() }.render().unwrap())
 }
 
 #[derive(Deserialize)]
@@ -864,7 +894,7 @@ pub async fn data_delete(_a: Authed, State(st): State<AppState>, body: String) -
         confirm: pairs.iter().find(|(k, _)| k == "confirm").map(|(_, v)| v.clone()),
     };
     let fail = |msg: &str| {
-        Html(DataTpl { devices: device_opts(&st), result: msg.into() }.render().unwrap())
+        Html(DataTpl { page: "data", devices: device_opts(&st), result: msg.into() }.render().unwrap())
     };
     if f.confirm.as_deref() != Some("yes") {
         return fail("未勾选确认，未执行删除");
@@ -938,10 +968,64 @@ pub async fn data_delete(_a: Authed, State(st): State<AppState>, body: String) -
     tracing::warn!(?f.types, device = ?dev_filter, "history data deleted");
     Html(
         DataTpl {
+            page: "data",
             devices: device_opts(&st),
             result: format!("已删除 → {}", report.join("；")),
         }
         .render()
         .unwrap(),
     )
+}
+
+// ---------- 存活 ping（灭屏期间闹钟触发的 HTTP 上报） ----------
+
+pub async fn alive_ping(
+    State(st): State<AppState>,
+    headers: axum::http::HeaderMap,
+    body: axum::body::Bytes,
+) -> axum::response::Response {
+    use axum::http::StatusCode;
+    use axum::response::IntoResponse;
+    let device_id = {
+        let raw = headers.get("X-Device-Id").and_then(|v| v.to_str().ok()).unwrap_or("");
+        if !raw.is_empty() {
+            raw.to_string()
+        } else {
+            serde_json::from_slice::<serde_json::Value>(&body)
+                .ok()
+                .and_then(|v| v["deviceId"].as_str().map(String::from))
+                .unwrap_or_default()
+        }
+    };
+    let token = headers.get("X-Device-Token").and_then(|v| v.to_str().ok()).unwrap_or("");
+    if device_id.is_empty() || token.is_empty() {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
+    let v: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
+    let conn = st.db.lock().unwrap();
+    let ok = conn
+        .query_row(
+            "SELECT token_hash FROM devices WHERE id=?1",
+            [&device_id],
+            |r| r.get::<_, String>(0),
+        )
+        .map(|h| h == db::sha256_hex(token))
+        .unwrap_or(false);
+    if !ok {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let _ = conn.execute(
+        "UPDATE devices SET last_seen_at=?1, battery=COALESCE(?2,battery), screen=COALESCE(?3,screen) WHERE id=?4",
+        rusqlite::params![
+            db::now(),
+            v["battery"].as_i64(),
+            v["screen"].as_bool().map(|b| b as i64),
+            device_id,
+        ],
+    );
+    let _ = conn.execute(
+        "INSERT INTO events(device_id, type, payload_json, server_ts) VALUES(?1,'alive',?2,?3)",
+        rusqlite::params![device_id, v.to_string(), db::now()],
+    );
+    StatusCode::OK.into_response()
 }

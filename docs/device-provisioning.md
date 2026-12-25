@@ -47,6 +47,7 @@ adb shell pm grant com.monitorkids.agent android.permission.WRITE_SECURE_SETTING
 - [ ] 「前置拍照」出图（亮屏/灭屏各测一次）
 - [ ] 杀进程测试：`adb shell run-as com.monitorkids.agent kill $(adb shell pidof com.monitorkids.agent)`，10s 内自恢复
 - [ ] 重启设备后 Agent 自启（BOOT_COMPLETED）
+- [ ] 灭屏 15 分钟后服务端仍有 `alive` 事件（闹钟存活 ping，证明复活链路健康）
 
 ## 五、已知平台结论（实测）
 | 项 | 结论 |
@@ -56,6 +57,7 @@ adb shell pm grant com.monitorkids.agent android.permission.WRITE_SECURE_SETTING
 | 无障碍设置 | 重装 App 后可能被系统重置，需重新执行第三节命令 |
 | 相机 while-in-use | TB710FU/Android 16 实测亮屏+灭屏后台拍照均成功；其他机型需复测 |
 | 隐私指示器 | 拍照时状态栏绿点不可隐藏（无 root），对孩子保持透明 |
+| 存活盲区 | 灭屏断连后服务端无法区分"睡觉"与"Agent 已死"；闹钟每 15 分钟 HTTP 存活 ping 补盲，48h 无信号自动转离线告警 |
 
 ## 六、多设备
 同一 APK 重复以上步骤，每台设备独立 ID/Token。控制台总览自动汇总。

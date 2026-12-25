@@ -1,33 +1,36 @@
 <div class="card">
-<h1>远程取证</h1>
-<form method="post" action="/devices/{{ device_id }}/commands" style="display:inline">
+<div class="card-h"><h2>远程取证</h2><span class="hint">截图约 2 秒回传 · 拍照受系统限制仅部分场景可用</span>
+<span class="spacer" style="flex:1"></span>
+<form method="post" action="/devices/{{ device_id }}/commands" class="inline-form">
 <input type="hidden" name="type" value="screenshot">
-<button class="shot" type="submit">截图</button>
+<button class="btn primary sm" type="submit"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>截图</button>
 </form>
-<form method="post" action="/devices/{{ device_id }}/commands" style="display:inline;margin-left:.6rem">
+<form method="post" action="/devices/{{ device_id }}/commands" class="inline-form">
 <input type="hidden" name="type" value="photo">
 <input type="hidden" name="lens" value="front">
-<button class="shot" type="submit">前置拍照</button>
+<button class="btn ghost sm" type="submit"><svg class="ic" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>前置拍照</button>
 </form>
-<span class="meta">（截图需无障碍服务；拍照受系统 while-in-use 限制，仅部分场景可用）</span>
-<p style="margin:.6rem 0 0"><a href="/stream/{{ device_id }}" style="color:#2563eb">→ 实时屏幕（1fps 直播）</a></p>
+<a class="btn ghost sm" href="/stream/{{ device_id }}">实时屏幕</a>
+</div>
+<div class="card-b">
 {% if !cmds.is_empty() %}
-<p class="meta">最近指令：
+<p class="muted" style="margin:0 0 14px;font-size:12.5px">最近指令：
 {% for c in cmds %}
-{{ c.time }} {{ c.kind_label }} → {% if c.status == "done" %}完成{% else if c.status == "pending" %}执行中{% else %}失败{% endif %}　
+<span class="tag {% if c.status == "done" %}g{% else if c.status == "pending" %}a{% else %}r{% endif %}">{{ c.time }} {{ c.kind_label }} · {% if c.status == "done" %}完成{% else if c.status == "pending" %}执行中{% else %}失败{% endif %}</span>
 {% endfor %}
 </p>
 {% endif %}
 {% if media.is_empty() %}
-<p class="meta">暂无媒体</p>
+<div class="empty"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><p>暂无截图 / 照片</p></div>
 {% else %}
 <div class="gallery">
 {% for m in media %}
 <figure>
 <a href="/media/{{ m.id }}" target="_blank"><img src="/media/{{ m.id }}" alt="{{ m.kind_label }}" loading="lazy"></a>
-<figcaption>{{ m.kind_label }} {{ m.time }}</figcaption>
+<figcaption><span>{{ m.kind_label }}</span><span>{{ m.time }}</span></figcaption>
 </figure>
 {% endfor %}
 </div>
 {% endif %}
+</div>
 </div>

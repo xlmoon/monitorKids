@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}monitorKids{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg></span>monitorKids</div>
+<div class="nav-label">监控</div>
+<nav class="nav">
+<a href="/" class="{% if page == "overview" %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="txt">总览</span></a>
+<a href="/rules" class="{% if page == "rules" %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg><span class="txt">规则</span></a>
+<a href="/alerts" class="{% if page == "alerts" %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 004 0"/></svg><span class="txt">告警</span><span hx-get="/fragments/alert-badge" hx-trigger="load, every 15s" hx-swap="outerHTML"></span></a>
+</nav>
+<div class="nav-label">管理</div>
+<nav class="nav">
+<a href="/data" class="{% if page == "data" %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span class="txt">数据</span></a>
+<a href="/enroll" class="{% if page == "enroll" %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="txt">添加设备</span></a>
+<a href="/password" class="{% if page == "password" %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 01-.1 1.2l2 1.6-2 3.4-2.4-1a7 7 0 01-2 1.2l-.4 2.6h-4l-.4-2.6a7 7 0 01-2-1.2l-2.4 1-2-3.4 2-1.6A7 7 0 015 12a7 7 0 01.1-1.2l-2-1.6 2-3.4 2.4 1a7 7 0 012-1.2L9.9 3h4l.4 2.6a7 7 0 012 1.2l2.4-1 2 3.4-2 1.6c.06.4.1.8.1 1.2z"/></svg><span class="txt">设置</span></a>
+</nav>
+<div class="side-foot">monitorKids · 家庭守护<br>开源 · AGPL 参考见 README</div>
+</aside>
+<div class="main">
+<div class="topbar">
+<div><h1>{% block page_title %}{% endblock %}</h1><div class="sub">{% block page_sub %}{% endblock %}</div></div>
+<div class="spacer"></div>
+{% block actions %}{% endblock %}
+</div>
+<div class="content">{% block content %}{% endblock %}</div>
+</div>
+</div>
+</body>
+</html>

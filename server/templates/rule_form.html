@@ -5,13 +5,17 @@
 {% endfor %}
 </select>
 {% if kind == "time_window" %}
-<label>开始</label><input type="time" name="start" value="21:00" required>
-<label>结束</label><input type="time" name="end" value="07:00" required>
+<div class="form-row" style="margin-top:10px">
+<div class="field"><label>开始</label><input type="time" name="start" value="21:00" required></div>
+<div class="field"><label>结束</label><input type="time" name="end" value="07:00" required></div>
+</div>
 {% else if kind == "app_blacklist" %}
-<input name="packages" placeholder="包名，逗号分隔，如 com.tencent.game" size="40" required>
+<div class="field" style="margin-top:10px"><label>包名（逗号分隔）</label><input name="packages" placeholder="com.tencent.game, com.example.video" required></div>
 {% else if kind == "duration" %}
-<label>上限</label><input name="minutes" type="number" value="20" min="1" style="width:5rem"> 分钟
-<input name="package" placeholder="包名（留空=任意应用）" size="28">
+<div class="form-row" style="margin-top:10px">
+<div class="field"><label>上限（分钟）</label><input name="minutes" type="number" value="20" min="1"></div>
+<div class="field"><label>指定应用（留空=任意）</label><input name="package" placeholder="包名"></div>
+</div>
 {% else if kind == "offline" %}
-<label>离线超过</label><input name="minutes" type="number" value="10" min="1" style="width:5rem"> 分钟告警
+<div class="field" style="margin-top:10px"><label>离线超过（分钟）</label><input name="minutes" type="number" value="10" min="1"></div>
 {% endif %}

@@ -1,72 +1,45 @@
-<!DOCTYPE html>
-<html lang="zh">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ device.name }} - monitorKids</title>
-<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
-<style>
-body{font-family:system-ui,sans-serif;background:#f5f6f8;margin:0;color:#1f2937}
-header{background:#fff;padding:.8rem 1.2rem;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-header a{color:#2563eb;text-decoration:none;font-size:.9rem}
-main{padding:1.2rem;max-width:960px;margin:0 auto}
-.card{background:#fff;border-radius:12px;padding:1rem;margin-bottom:1rem;box-shadow:0 1px 6px rgba(0,0,0,.06)}
-.badge{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.75rem;color:#fff}
-.online{background:#16a34a}.offline{background:#dc2626}.idle{background:#9ca3af}
-.meta{font-size:.9rem;color:#6b7280;line-height:1.8}
-table{width:100%;border-collapse:collapse;font-size:.85rem}
-th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid #eef0f2}
-th{color:#6b7280;font-weight:500}
-td.detail{color:#6b7280;word-break:break-all;max-width:480px}
-h1{font-size:1.1rem;margin:.2rem 0}
-button.shot{padding:.5rem 1.4rem;background:#2563eb;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:.95rem}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem;margin-top:.8rem}
-.gallery figure{margin:0}
-.gallery img{width:100%;border-radius:8px;border:1px solid #eef0f2}
-.gallery figcaption{font-size:.75rem;color:#6b7280;margin-top:.2rem}
-</style>
-</head>
-<body>
-<header style="display:flex;justify-content:space-between;align-items:center">
-<h1 style="margin:0">{{ device.name }}</h1>
-<nav>
-<a href="/">总览</a>
-<a href="/rules">规则</a>
-<a href="/alerts">告警<span hx-get="/fragments/alert-badge" hx-trigger="load, every 15s"></span></a>
-<a href="/password">改密</a>
-</nav>
-</header>
-<main>
-<div class="card">
-<h1>{{ device.name }} <span class="badge {{ device.status }}">{% if device.status == "online" %}在线{% else if device.status == "idle" %}待机{% else %}离线{% endif %}</span></h1>
-<div class="meta">
-电量：{{ device.battery }}　屏幕：{{ device.screen }}　网络：{{ device.network }}　最后心跳：{{ device.last_seen }}<br>
-{{ device.info }}　ID：{{ device.id }}
+{% extends "base.html" %}
+{% block title %}{{ device.name }} · monitorKids{% endblock %}
+{% block page_title %}{{ device.name }}{% endblock %}
+{% block page_sub %}{{ device.info }} · ID {{ device.id }}{% endblock %}
+{% block actions %}
+<span class="badge {{ device.status }}" style="margin-right:6px">{% if device.status == "online" %}在线{% else if device.status == "idle" %}待机{% else %}离线{% endif %}</span>
+<a class="btn ghost" href="/stream/{{ device.id }}"><svg class="ic" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>实时屏幕</a>
+{% endblock %}
+{% block content %}
+<div class="stat-grid">
+<div class="stat"><span class="ico i-green"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/></svg></span><div><div class="v">{{ device.battery }}</div><div class="l">电量</div></div></div>
+<div class="stat"><span class="ico i-primary"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg></span><div><div class="v">{{ device.screen }}</div><div class="l">屏幕状态</div></div></div>
+<div class="stat"><span class="ico i-gray"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5h.01"/></svg></span><div><div class="v">{{ device.network }}</div><div class="l">网络</div></div></div>
+<div class="stat"><span class="ico i-amber"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><div><div class="v" style="font-size:16px">{{ device.last_seen }}</div><div class="l">最后心跳</div></div></div>
 </div>
-</div>
+
 <div id="media-section" hx-get="/fragments/media/{{ device.id }}" hx-trigger="load, every 5s" hx-swap="innerHTML"></div>
+
 <div class="card">
-<h1>今日使用统计（{{ usage_date }}）</h1>
+<div class="card-h"><h2>今日使用统计</h2><span class="hint">{{ usage_date }} · 前台时长</span></div>
+<div class="card-b">
 {% if usage.is_empty() %}
-<p class="meta">暂无数据（设备上报后显示）</p>
+<div class="empty"><p>暂无数据，设备上报后显示。</p></div>
 {% else %}
-<table>
-<tr><th>应用</th><th>前台时长</th><th>启动次数</th></tr>
+<div class="bars">
 {% for u in usage %}
-<tr><td>{{ u.package }}</td><td>{{ u.duration }}</td><td>{{ u.launches }}</td></tr>
+<div class="bar-row"><span class="name" title="{{ u.package }}">{{ u.package }}</span><span class="bar-track"><span class="bar-fill" style="width:{{ u.pct }}%"></span></span><span class="val">{{ u.duration }} · {{ u.launches }}次</span></div>
 {% endfor %}
-</table>
+</div>
 {% endif %}
 </div>
+</div>
+
 <div class="card">
-<h1>事件时间线（最近 100 条）</h1>
-<table>
-<tr><th>时间</th><th>事件</th><th>详情</th></tr>
+<div class="card-h"><h2>事件时间线</h2><span class="hint">最近 100 条</span></div>
+<div class="table-wrap">
+<table class="tbl">
+<tr><th style="width:150px">时间</th><th style="width:140px">事件</th><th>详情</th></tr>
 {% for e in events %}
-<tr><td>{{ e.time }}</td><td>{{ e.etype }}</td><td class="detail">{{ e.detail }}</td></tr>
+<tr><td class="num muted">{{ e.time }}</td><td><span class="tag {% if e.etype == "offline" %}r{% else if e.etype == "app_change" %}p{% else if e.etype == "online" %}g{% endif %}">{{ e.etype }}</span></td><td class="mono">{{ e.detail }}</td></tr>
 {% endfor %}
 </table>
 </div>
-</main>
-</body>
-</html>
+</div>
+{% endblock %}

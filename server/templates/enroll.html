@@ -1,39 +1,26 @@
-<!DOCTYPE html>
-<html lang="zh">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>绑定新设备 - monitorKids</title>
-<style>
-body{font-family:system-ui,sans-serif;background:#f5f6f8;margin:0;color:#1f2937}
-header{background:#fff;padding:.8rem 1.2rem;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-header a{color:#2563eb;text-decoration:none;font-size:.9rem}
-main{padding:1.2rem;max-width:640px;margin:0 auto}
-.card{background:#fff;border-radius:12px;padding:1.2rem;box-shadow:0 1px 6px rgba(0,0,0,.06)}
-input{width:100%;box-sizing:border-box;padding:.6rem;margin:.6rem 0;border:1px solid #d0d4da;border-radius:8px;font-size:1rem}
-button{padding:.6rem 1.4rem;background:#2563eb;color:#fff;border:0;border-radius:8px;font-size:1rem;cursor:pointer}
-code{display:block;background:#f3f4f6;padding:.6rem;border-radius:8px;margin:.4rem 0;word-break:break-all;font-size:.9rem}
-h1{font-size:1.1rem}
-</style>
-</head>
-<body>
-<header><a href="/">← 返回总览</a></header>
-<main>
-<div class="card">
+{% extends "base.html" %}
+{% block title %}添加设备 · monitorKids{% endblock %}
+{% block page_title %}添加设备{% endblock %}
+{% block page_sub %}创建绑定凭据 · 同一 APK 支持多设备{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px">
 {% if created %}
-<h1>设备已创建</h1>
-<p>在 Agent App（或模拟设备）中使用以下信息绑定：</p>
-<label>设备 ID</label><code>{{ device_id }}</code>
-<label>设备 Token（仅显示一次，请保存）</label><code>{{ token }}</code>
-<label>接入地址</label><code>{{ ws_url }}</code>
+<div class="card-h"><h2>设备已创建</h2><span class="hint">Token 仅显示一次，请立即保存</span></div>
+<div class="card-b">
+<div class="field"><label>设备 ID</label><div class="codeblock">{{ device_id }}</div></div>
+<div class="field"><label>设备 Token</label><div class="codeblock">{{ token }}</div></div>
+<div class="field"><label>接入地址</label><div class="codeblock">{{ ws_url }}</div></div>
+<div class="alertbox ok">在设备上安装 Agent APK 后，用以上信息绑定（adb 一键绑定命令见部署手册）。</div>
+<a class="btn primary" href="/">返回总览</a>
+</div>
 {% else %}
-<h1>绑定新设备</h1>
+<div class="card-h"><h2>创建设备绑定</h2></div>
+<div class="card-b">
 <form method="post" action="/enroll">
-<input name="name" placeholder="设备名称，如：女儿平板" required>
-<button type="submit">创建设备</button>
+<div class="field"><label>设备名称</label><input name="name" placeholder="如：女儿平板" required></div>
+<button class="btn primary" type="submit">创建设备</button>
 </form>
+</div>
 {% endif %}
 </div>
-</main>
-</body>
-</html>
+{% endblock %}
