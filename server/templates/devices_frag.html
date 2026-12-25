@@ -1,16 +1,23 @@
-{% if devices.is_empty() %}
-<div class="empty"><p>还没有设备。点击右上角「添加设备」开始。</p></div>
-{% endif %}
+<div class="table-wrap">
+<table class="tbl">
+<tr><th>设备</th><th>状态</th><th>电量</th><th>屏幕</th><th>网络</th><th>当前应用</th><th>心跳</th><th>操作</th></tr>
 {% for d in devices %}
-<div class="dev">
-<h3><a href="/devices/{{ d.id }}">{{ d.name }}</a>
-<span class="badge {{ d.status }}">{% if d.status == "online" %}在线{% else if d.status == "idle" %}待机{% else %}离线{% endif %}</span></h3>
-<div class="meta">
-<span>电量<b>{{ d.battery }}</b></span>
-<span>屏幕<b>{{ d.screen }}</b></span>
-<span>网络<b>{{ d.network }}</b></span>
-<span>心跳<b>{{ d.last_seen }}</b></span>
-</div>
-<div class="app" title="{{ d.current_app }} · {{ d.info }}">{{ d.current_app }}</div>
-</div>
+<tr>
+<td><a href="/devices/{{ d.id }}" style="color:var(--text);font-weight:600">{{ d.name }}</a></td>
+<td><span class="badge {{ d.status }}">{% if d.status == "online" %}在线{% else if d.status == "idle" %}待机{% else %}离线{% endif %}</span></td>
+<td class="num">{{ d.battery }}</td>
+<td class="num">{{ d.screen }}</td>
+<td class="num">{{ d.network }}</td>
+<td class="mono">{{ d.current_app }}</td>
+<td class="num" style="white-space:nowrap">{{ d.last_seen }}</td>
+<td style="white-space:nowrap">
+<form method="post" action="/devices/{{ d.id }}/commands" class="inline-form"><input type="hidden" name="type" value="screenshot"><button class="btn sm" type="submit">截图</button></form>
+<a class="btn sm ghost" href="/stream/{{ d.id }}">直播</a>
+</td>
+</tr>
 {% endfor %}
+{% if devices.is_empty() %}
+<tr><td colspan="8"><div class="empty">还没有设备，点击右上角添加</div></td></tr>
+{% endif %}
+</table>
+</div>

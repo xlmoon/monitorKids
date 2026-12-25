@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 {% block title %}总览 · monitorKids{% endblock %}
 {% block page_title %}设备运行状态监控总览{% endblock %}
-{% block page_sub %}家庭守护 · 实时数据每 5 秒刷新{% endblock %}
+{% block page_sub %}家庭守护{% endblock %}
 {% block actions %}
-<a class="btn primary" href="/enroll"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>添加设备</a>
+<a class="btn primary sm" href="/enroll">+ 添加设备</a>
 {% endblock %}
 {% block content %}
 <div class="stat-grid">
-<div class="stat"><span class="ico i-primary"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><div class="v">{{ n_total }}</div><div class="l">设备总数</div></div>
-<div class="stat"><span class="ico i-green"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><div class="v">{{ n_online }}</div><div class="l">在线使用中</div></div>
-<div class="stat"><span class="ico i-gray"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg></span><div class="v">{{ n_idle }}</div><div class="l">灭屏待机</div></div>
-<div class="stat {% if n_offline > 0 %}warn{% endif %}"><span class="ico i-red"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span><div class="v">{{ n_offline }}</div><div class="l">异常离线</div></div>
-<div class="stat {% if n_alerts > 0 %}warn{% endif %}"><span class="ico i-amber"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 004 0"/></svg></span><div class="v">{{ n_alerts }}</div><div class="l">未读告警</div></div>
+<div class="stat"><span class="ico i-primary"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><div><div class="v">{{ n_total }}</div><div class="l">设备总数</div></div></div>
+<div class="stat"><span class="ico i-green"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span><div><div class="v">{{ n_online }}</div><div class="l">在线使用中</div></div></div>
+<div class="stat"><span class="ico i-gray"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg></span><div><div class="v">{{ n_idle }}</div><div class="l">灭屏待机</div></div></div>
+<div class="stat {% if n_offline > 0 %}warn{% endif %}"><span class="ico i-red"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span><div><div class="v">{{ n_offline }}</div><div class="l">异常离线</div></div></div>
+<div class="stat {% if n_alerts > 0 %}warn{% endif %}"><span class="ico i-amber"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 004 0"/></svg></span><div><div class="v">{{ n_alerts }}</div><div class="l">未读告警</div></div></div>
 </div>
 
 <div class="grid-3">
 <div>
 <div class="card">
-<div class="card-h"><h2>设备状态分布</h2></div>
+<div class="card-h"><h2>状态分布</h2></div>
 <div class="card-b">
 <div class="donut-wrap">
 <div class="donut" style="background: {{ donut_style }}" data-center="{{ n_total }}"></div>
@@ -30,25 +30,23 @@
 </div>
 </div>
 <div class="card">
-<div class="card-h"><h2>快速取证</h2><span class="hint">进入设备详情截图/拍照/直播</span></div>
-<div class="card-b">
-{% for d in devices %}
-<a class="btn ghost sm" style="margin:0 6px 6px 0" href="/devices/{{ d.id }}">{{ d.name }}</a>
-{% endfor %}
-{% if devices.is_empty() %}<div class="empty"><p>暂无设备</p></div>{% endif %}
+<div class="card-h"><h2>规则速览</h2><span class="hint"><a href="/rules">配置 →</a></span></div>
+<div class="card-b" style="font-size:12.5px;color:var(--muted)">
+时段规则 · 应用黑名单 · 连续时长 · 离线告警<br>
+同规则 10 分钟去抖，触发后计入右侧告警流
 </div>
 </div>
 </div>
 
 <div class="card">
-<div class="card-h"><h2>设备概览</h2><span class="hint">点击行查看详情</span></div>
-<div class="card-b" id="devices" hx-get="/fragments/devices" hx-trigger="every 5s" hx-swap="innerHTML" style="padding:10px">
+<div class="card-h"><h2>设备概览</h2><span class="hint">5s 刷新 · 行内可截图/直播</span></div>
+<div id="devices" hx-get="/fragments/devices" hx-trigger="every 5s" hx-swap="innerHTML">
 {% include "devices_frag.html" %}
 </div>
 </div>
 
 <div class="card">
-<div class="card-h"><h2>最新告警</h2><span class="hint"><a href="/alerts">全部 →</a></span></div>
+<div class="card-h"><h2>告警流</h2><span class="hint"><a href="/alerts">全部 →</a></span></div>
 <div class="card-b">
 {% if recent_alerts.is_empty() %}
 <div class="empty"><p>暂无告警，一切正常</p></div>

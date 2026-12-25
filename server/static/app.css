@@ -86,10 +86,10 @@ svg.ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-wid
 
 /* ===== 统计（六边形） ===== */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
-.stat { padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.stat { padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
 .stat .ico { width: 40px; height: 44px; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: rgba(37, 99, 235, .25); }
 .stat .ico svg.ic { width: 19px; height: 19px; }
-.stat .v { font-size: 22px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; color: #fff; text-shadow: 0 0 16px rgba(96, 165, 250, .8); line-height: 1.25; }
+.stat .v { font-size: 20px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; color: #fff; text-shadow: 0 0 16px rgba(96, 165, 250, .8); line-height: 1.25; }
 .stat .l { color: var(--muted); font-size: 11.5px; letter-spacing: 1px; }
 .i-primary { background: rgba(37, 99, 235, .3); color: var(--accent); }
 .i-green { background: rgba(52, 211, 153, .18); color: var(--green); }
@@ -210,7 +210,7 @@ tr.unread:hover td { background: rgba(255, 93, 93, .1); }
 .mono { font-family: ui-monospace, Menlo, monospace; }
 .codeblock { background: rgba(4, 12, 26, .7); border: 1px solid rgba(48, 128, 220, .3); border-radius: 2px; padding: 9px 11px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; margin: 5px 0 12px; color: var(--cyan); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-.grid-3 { display: grid; grid-template-columns: 1.1fr 1.6fr 1.1fr; gap: 12px; align-items: start; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1.9fr 1.15fr; gap: 12px; align-items: start; }
 @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr; } }
 
 /* ===== 登录页 ===== */
@@ -246,3 +246,20 @@ tr.unread:hover td { background: rgba(255, 93, 93, .1); }
   .dev { grid-template-columns: 1fr; gap: 6px; }
   .grid-2 { grid-template-columns: 1fr; }
 }
+/* ===== 状态 chips ===== */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: rgba(4, 12, 26, .6); border: 1px solid rgba(48, 128, 220, .3); border-radius: 2px; padding: 5px 10px; font-size: 11.5px; color: var(--faint); }
+.chip b { color: var(--text); margin-left: 6px; font-size: 12.5px; }
+.chip.wide { flex: 1; min-width: 220px; }
+.chip b.mono { font-family: ui-monospace, Menlo, monospace; color: var(--cyan); font-size: 12px; }
+
+/* ===== 滚动区 ===== */
+.scroll-y { max-height: 300px; overflow-y: auto; }
+
+/* 画廊更密 */
+.gallery { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.alist { gap: 6px; }
+.alist .row { padding: 6px 9px; }
+.card-b { padding: 10px 12px; }
+.donut { width: 104px; height: 104px; }
+.donut::after { inset: 16px; font-size: 16px; }

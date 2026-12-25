@@ -1,26 +1,31 @@
 {% extends "base.html" %}
 {% block title %}{{ device.name }} · monitorKids{% endblock %}
 {% block page_title %}{{ device.name }}{% endblock %}
-{% block page_sub %}{{ device.info }} · ID {{ device.id }}{% endblock %}
+{% block page_sub %}{{ device.info }}{% endblock %}
 {% block actions %}
-<span class="badge {{ device.status }}" style="margin-right:6px">{% if device.status == "online" %}在线{% else if device.status == "idle" %}待机{% else %}离线{% endif %}</span>
-<a class="btn ghost" href="/stream/{{ device.id }}"><svg class="ic" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>实时屏幕</a>
+<span class="badge {{ device.status }}">{% if device.status == "online" %}在线{% else if device.status == "idle" %}待机{% else %}离线{% endif %}</span>
+<a class="btn sm" href="/stream/{{ device.id }}">实时屏幕</a>
 {% endblock %}
 {% block content %}
-<div class="stat-grid">
-<div class="stat"><span class="ico i-green"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/></svg></span><div><div class="v">{{ device.battery }}</div><div class="l">电量</div></div></div>
-<div class="stat"><span class="ico i-primary"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg></span><div><div class="v">{{ device.screen }}</div><div class="l">屏幕状态</div></div></div>
-<div class="stat"><span class="ico i-gray"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5h.01"/></svg></span><div><div class="v">{{ device.network }}</div><div class="l">网络</div></div></div>
-<div class="stat"><span class="ico i-amber"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><div><div class="v" style="font-size:16px">{{ device.last_seen }}</div><div class="l">最后心跳</div></div></div>
+<div class="grid-2" style="grid-template-columns:1.5fr 1fr">
+<div>
+<div class="card">
+<div class="card-h"><h2>实时状态</h2><span class="hint">ID {{ device.id }}</span></div>
+<div class="card-b">
+<div class="chips">
+<span class="chip">电量 <b>{{ device.battery }}</b></span>
+<span class="chip">屏幕 <b>{{ device.screen }}</b></span>
+<span class="chip">网络 <b>{{ device.network }}</b></span>
+<span class="chip">心跳 <b>{{ device.last_seen }}</b></span>
+<span class="chip wide">当前应用 <b class="mono">{{ device.current_app }}</b></span>
 </div>
-
-<div id="media-section" hx-get="/fragments/media/{{ device.id }}" hx-trigger="load, every 5s" hx-swap="innerHTML"></div>
-
+</div>
+</div>
 <div class="card">
 <div class="card-h"><h2>今日使用统计</h2><span class="hint">{{ usage_date }} · 前台时长</span></div>
-<div class="card-b">
+<div class="card-b scroll-y">
 {% if usage.is_empty() %}
-<div class="empty"><p>暂无数据，设备上报后显示。</p></div>
+<div class="empty"><p>暂无数据</p></div>
 {% else %}
 <div class="bars">
 {% for u in usage %}
@@ -30,16 +35,20 @@
 {% endif %}
 </div>
 </div>
-
 <div class="card">
 <div class="card-h"><h2>事件时间线</h2><span class="hint">最近 100 条</span></div>
-<div class="table-wrap">
+<div class="table-wrap scroll-y" style="max-height:340px">
 <table class="tbl">
-<tr><th style="width:150px">时间</th><th style="width:140px">事件</th><th>详情</th></tr>
+<tr><th style="width:110px">时间</th><th style="width:110px">事件</th><th>详情</th></tr>
 {% for e in events %}
-<tr><td class="num muted">{{ e.time }}</td><td><span class="tag {% if e.etype == "offline" %}r{% else if e.etype == "app_change" %}p{% else if e.etype == "online" %}g{% endif %}">{{ e.etype }}</span></td><td class="mono">{{ e.detail }}</td></tr>
+<tr><td class="num">{{ e.time }}</td><td><span class="tag {% if e.etype == "offline" %}r{% else if e.etype == "app_change" %}p{% else if e.etype == "online" %}g{% endif %}">{{ e.etype }}</span></td><td class="mono">{{ e.detail }}</td></tr>
 {% endfor %}
 </table>
+</div>
+</div>
+</div>
+<div>
+<div id="media-section" hx-get="/fragments/media/{{ device.id }}" hx-trigger="load, every 5s" hx-swap="innerHTML"></div>
 </div>
 </div>
 {% endblock %}
